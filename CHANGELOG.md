@@ -75,8 +75,12 @@
 * `url.style=none|single|double|curly|dotted|dashed` option added,
   allowing you to configure how URL underlines are drawn. The default
   is `dotted` ([#2302][2302]).
+* `wait-for-mapped` option (and `--wait-for-mapped` command-line
+  option), allowing you to defer spawning the client application
+  until the first frame has been displayed ([#453][453]).
 
 [2302]: https://codeberg.org/dnkl/foot/issues/2302
+[453]: https://codeberg.org/dnkl/foot/issues/453
 
 
 ### Changed
