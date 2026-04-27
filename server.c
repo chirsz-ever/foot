@@ -26,6 +26,13 @@
 
 #define NON_ZERO_OPT (INT_MIN / 7)
 
+#ifdef __APPLE__
+#define SOCK_CLOEXEC 0
+#define SOCK_NONBLOCK 0
+#define SO_DOMAIN 0
+#define accept4(a, b, c, d) accept(a, b ,c)
+#endif
+
 struct client;
 struct terminal_instance;
 
