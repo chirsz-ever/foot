@@ -490,3 +490,10 @@ conf_modifiers_to_mask(
 #endif
 bool check_if_font_is_monospaced(
     const char *pattern, user_notifications_t *notifications);
+
+struct itimerspec {
+    struct timespec  it_interval;  /* Interval for periodic timer */
+    struct timespec  it_value;     /* Initial expiration */
+};
+
+int pipe2(int pipefd[2], int flags);

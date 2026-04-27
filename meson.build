@@ -36,6 +36,11 @@ if cc.has_function('sigabbrev_np',
   add_project_arguments('-DSIGABBREV_NP', language: 'c')
 endif
 
+add_global_arguments(
+  '-I' + meson.current_source_dir() / 'darwin',
+  '-DSIGRTMAX=32',
+  language: 'c')
+
 utmp_backend = get_option('utmp-backend')
 if utmp_backend == 'auto'
   host_os = host_machine.system()
@@ -245,6 +250,12 @@ srgb_funcs = custom_target(
   command: [python, generate_srgb_funcs, '@OUTPUT0@', '@OUTPUT1@']
 )
 
+darwin_sources = [
+  'darwin/uchar.h',
+  'darwin/tinycthread.c', 'darwin/tinycthread.h', 'darwin/threads.h',
+  'darwin/pipe2.c',
+]
+
 common = static_library(
   'common',
   'log.c', 'log.h',
@@ -253,6 +264,7 @@ common = static_library(
   'macros.h',
   'xmalloc.c', 'xmalloc.h',
   'xsnprintf.c', 'xsnprintf.h',
+  darwin_sources,
   dependencies: [utf8proc]
 )
 

@@ -37,6 +37,18 @@ xrealloc(void *ptr, size_t size)
     return check_alloc(alloc);
 }
 
+#ifdef __APPLE__
+static void *reallocarray(void *ptr, size_t nmemb, size_t size)
+{
+    size_t total;
+    if (__builtin_mul_overflow(nmemb, size, &total)) {
+        errno = ENOMEM;
+        return NULL;
+    }
+    return realloc(ptr, nmemb * size);
+}
+#endif
+
 void *
 xreallocarray(void *ptr, size_t n, size_t size)
 {
