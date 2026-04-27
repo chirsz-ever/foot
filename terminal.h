@@ -691,8 +691,8 @@ struct terminal {
         /* Render threads + synchronization primitives */
         struct {
             uint16_t count;
-            sem_t start;
-            sem_t done;
+            sem_t* start;
+            sem_t* done;
             mtx_t lock;
             tll(int) queue;
             thrd_t *threads;

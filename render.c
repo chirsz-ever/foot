@@ -2203,8 +2203,8 @@ render_worker_thread(void *_ctx)
     if (pthread_setname_np(pthread_self(), proc_title) < 0)
         LOG_ERRNO("render worker %d: failed to set process title", my_id);
 
-    sem_t *start = &term->render.workers.start;
-    sem_t *done = &term->render.workers.done;
+    sem_t *start = term->render.workers.start;
+    sem_t *done = term->render.workers.done;
     mtx_t *lock = &term->render.workers.lock;
 
     while (true) {
@@ -3563,7 +3563,7 @@ grid_render(struct terminal *term)
         mtx_lock(&term->render.workers.lock);
         term->render.workers.buf = buf;
         for (size_t i = 0; i < term->render.workers.count; i++)
-            sem_post(&term->render.workers.start);
+            sem_post(term->render.workers.start);
 
         xassert(tll_length(term->render.workers.queue) == 0);
     }
@@ -3593,7 +3593,7 @@ grid_render(struct terminal *term)
         mtx_unlock(&term->render.workers.lock);
 
         for (size_t i = 0; i < term->render.workers.count; i++)
-            sem_wait(&term->render.workers.done);
+            sem_wait(term->render.workers.done);
         term->render.workers.buf = NULL;
     }
 
@@ -5466,7 +5466,7 @@ render_buffer_release_callback(struct buffer *buf, void *data)
     mtx_unlock(&term->render.workers.preapplied_damage.lock);
 
     mtx_lock(&term->render.workers.lock);
-    sem_post(&term->render.workers.start);
+    sem_post(term->render.workers.start);
     xassert(tll_length(term->render.workers.queue) == 0);
     tll_push_back(term->render.workers.queue, -3);
     mtx_unlock(&term->render.workers.lock);

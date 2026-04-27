@@ -708,12 +708,18 @@ initialize_render_workers(struct terminal *term)
 {
     LOG_INFO("using %hu rendering threads", term->render.workers.count);
 
-    if (sem_init(&term->render.workers.start, 0, 0) < 0 ||
-        sem_init(&term->render.workers.done, 0, 0) < 0)
+    sem_unlink("foot_start");
+    sem_unlink("foot_done");
+
+    if ((term->render.workers.start = sem_open("foot_start", O_CREAT, 0600, 0)) == SEM_FAILED ||
+        (term->render.workers.done = sem_open("foot_done", O_CREAT, 0600, 0)) == SEM_FAILED)
     {
         LOG_ERRNO("failed to instantiate render worker semaphores");
         return false;
     }
+
+    sem_unlink("foot_start");
+    sem_unlink("foot_done");
 
     int err;
     if ((err = mtx_init(&term->render.workers.lock, mtx_plain)) != thrd_success) {
@@ -749,8 +755,8 @@ initialize_render_workers(struct terminal *term)
     return true;
 
 err_sem_destroy:
-    sem_destroy(&term->render.workers.start);
-    sem_destroy(&term->render.workers.done);
+    sem_close(term->render.workers.start);
+    sem_close(term->render.workers.done);
     return false;
 }
 
@@ -1857,7 +1863,7 @@ term_destroy(struct terminal *term)
         }
 
         for (size_t i = 0; i < worker_count; i++) {
-            sem_post(&term->render.workers.start);
+            sem_post(term->render.workers.start);
             tll_push_back(term->render.workers.queue, -2);
         }
     }
@@ -1904,8 +1910,8 @@ term_destroy(struct terminal *term)
     mtx_destroy(&term->render.workers.preapplied_damage.lock);
     cnd_destroy(&term->render.workers.preapplied_damage.cond);
     mtx_destroy(&term->render.workers.lock);
-    sem_destroy(&term->render.workers.start);
-    sem_destroy(&term->render.workers.done);
+    sem_close(term->render.workers.start);
+    sem_close(term->render.workers.done);
     xassert(tll_length(term->render.workers.queue) == 0);
     tll_free(term->render.workers.queue);
 
