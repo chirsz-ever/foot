@@ -294,6 +294,12 @@ fdm_ptmx(struct fdm *fdm, int fd, int events, void *data)
         }
 
         xassert(term->interactive_resizing.grid == NULL);
+
+        if (term->pending_spawn.restore_cursor_on_first_read) {
+            term->pending_spawn.restore_cursor_on_first_read = false;
+            term->hide_cursor = false;
+        }
+
         vt_from_slave(term, buf, count);
     }
 
@@ -1455,6 +1461,10 @@ term_init(const struct config *conf, struct fdm *fdm, struct reaper *reaper,
             term->pending_spawn.argv  = argv_copy;
             term->pending_spawn.envp  = envp_copy;
             term->pending_spawn.cwd   = cwd != NULL ? xstrdup(cwd) : NULL;
+
+            /* Hide cursor pre-spawn; restored in fdm_ptmx() on first read */
+            term->hide_cursor = true;
+            term->pending_spawn.restore_cursor_on_first_read = true;
         } else {
             /* Start the slave/client */
             if ((term->slave = slave_spawn(

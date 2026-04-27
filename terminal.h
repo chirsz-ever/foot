@@ -422,6 +422,7 @@ struct terminal {
     /* --wait-for-mapped: deferred slave_spawn() args (#453) */
     struct {
         bool armed;
+        bool restore_cursor_on_first_read;
         int argc;
         char **argv;
         char **envp;
