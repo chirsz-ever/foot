@@ -1240,7 +1240,9 @@ term_init(const struct config *conf, struct fdm *fdm, struct reaper *reaper,
               &(struct winsize){.ws_row = 24, .ws_col = 80}) < 0)
     {
         LOG_ERRNO("failed to set initial TIOCSWINSZ");
+#ifdef __APPLE__
         goto close_fds;
+#endif
     }
 
     /* Need to register *very* early (before the first "goto err"), to
